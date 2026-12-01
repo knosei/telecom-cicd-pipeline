@@ -392,7 +392,7 @@ The test was completed during the project. The exact measured recovery time and 
 > **failed `ValidateService` event, successful rollback deployment**
 
 ![Intentional deployment validation failure](public/rollback-failed-deployment.png) -->
-![Successful automatic rollback](public/rollback-success.png) -->
+![Successful automatic rollback](public/rollback-success.png)
 <!-- ![Recovery verification](docs/images/rollback-restored-version.png) -->
 
 ## Monitoring and alerting
@@ -435,7 +435,7 @@ The standard SNS topic `telecom-cicd-alerts` connects all three alarms to a conf
 
 > **CloudWatch alarms:** 
 
-![CloudWatch alarms](docs/images/cloudwatch-alarms.png) -->
+![CloudWatch alarms](public/cloudwatch-alarms.png)
 <!-- ![SNS email alert](docs/images/sns-email-alert.png) -->
 
 ### CloudWatch dashboard
@@ -457,7 +457,7 @@ No-deployment periods have no meaningful success percentage. Successful rollback
 
 > **CloudWatch dashboard with deployment metrics and real application traffic populated**
 
-![CloudWatch production dashboard](public/cloudwatch-dashboard.png) -->
+![CloudWatch production dashboard](public/cloudwatch-dashboard.png)
 
 ## Validation and results
 
