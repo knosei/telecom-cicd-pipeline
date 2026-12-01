@@ -183,9 +183,9 @@ Provision EC2 hosts for Jenkins and SonarQube. Install the Java runtime appropri
 
 Configure the SonarQube token through Jenkins credentials and register the SonarQube quality-gate webhook to Jenkins. Configure GitHub webhook delivery to the Jenkins GitHub endpoint. Use TLS and restrict access to administrative interfaces in a production-grade setup.
 
-> **Screenshot to add:** Jenkins configuration or pipeline job view, showing the repository and webhook integration without revealing tokens.
+> **Jenkins configuration**
 
-<!-- ![Jenkins configuration](docs/images/jenkins-configuration.png) -->
+![Jenkins configuration](public/jenkins-configuration.png)
 
 ### 2. Application infrastructure
 
@@ -202,9 +202,9 @@ Create the ALBs and target groups for each environment. The production listener 
 
 Application hosts must be able to reach ECR, S3, Secrets Manager and CodeDeploy through appropriate outbound networking. A private-subnet implementation would require suitable NAT or VPC endpoints and routing; verify against the actual network before reproducing the architecture.
 
-> **Screenshot to add:** production target group showing healthy EC2 targets.
+> **EC2 targets:**
 
-<!-- ![Healthy production targets](docs/images/alb-healthy-targets.png) -->
+![Healthy production targets](public/alb-healthy-targets.png)
 
 ### 3. Artifact and deployment services
 
@@ -248,11 +248,11 @@ The checkout stage normalises Git branch references and verifies the checked-out
 
 Stages 10–11 and stages 12–14 are conditional paths, not a single sequential promotion within the same build. The production job currently rebuilds the image after the merge to `main`; promoting the exact staging-tested digest is a future improvement.
 
-> **Screenshot to add:** successful staging pipeline (historical screenshot) and a production pipeline showing the manual approval and completed deployment.
+> **successful staging pipeline and a production pipeline**
 
-<!-- ![Successful staging pipeline](docs/images/jenkins-staging-success.png) -->
+![Successful staging pipeline](public/jenkins-staging-success.png)
 <!-- ![Production approval](docs/images/jenkins-production-approval.png) -->
-<!-- ![Successful production pipeline](docs/images/jenkins-production-success.png) -->
+![Successful production pipeline](public/jenkins-production-success.png)
 
 ### Image versioning and deployment artifacts
 
@@ -276,10 +276,10 @@ deployment-bundle.zip
 
 The environment file contains the image URI and tag, not application secret values. Each revision is uploaded under `revisions/<branch>/<build-number>/deployment-bundle.zip` in S3. Keeping the previous bundle and its ECR image makes recovery reproducible.
 
-> **Screenshot to add:** versioned ECR images and S3 deployment revision prefixes.
+> **ECR images:**
 
-<!-- ![ECR versioned images](docs/images/ecr-images.png) -->
-<!-- ![S3 deployment artifacts](docs/images/s3-revisions.png) -->
+![ECR versioned images](public/ecr-images.png) -->
+<!-- ![S3 deployment artifacts](public/s3-revisions.png) -->
 
 ## Security and quality controls
 
@@ -296,10 +296,10 @@ Pytest covers the home, health, billing and version endpoints. Jenkins publishes
 
 SonarQube blocks subsequent pipeline stages if the gate fails. Coverage must be generated fresh for each build: delete stale reports and use `--cov=app` for the actual package. A passing unit test suite alone does not prove that coverage data is valid.
 
-> **Screenshot to add:** Pytest results with coverage, plus the SonarQube quality gate marked Passed.
+> **Pytest results with coverage, plus the SonarQube quality gate marked Passed. ** 
 
-<!-- ![Pytest test and coverage results](docs/images/pytest-coverage.png) -->
-<!-- ![SonarQube quality gate](docs/images/sonarqube-dashboard.png) -->
+![Pytest test and coverage results](public/pytest-coverage.png) -->
+![SonarQube quality gate](public/sonarqube-dashboard.png) -->
 
 ### Identity and secrets
 
@@ -341,9 +341,9 @@ curl -i "http://<production-alb-dns>/health"
 curl -i "http://<production-alb-dns>/version"
 ```
 
-> **Screenshot to add:** successful CodeDeploy lifecycle events and production health/version responses.
+> **successful CodeDeploy lifecycle events**
 
-<!-- ![Successful CodeDeploy deployment](docs/images/codedeploy-production-success.png) -->
+![Successful CodeDeploy deployment](public/codedeploy-production-success.png) -->
 <!-- ![Production health and version verification](docs/images/production-health-version.png) -->
 
 ### Automated rollback mechanism
@@ -389,10 +389,10 @@ Verification steps:
 
 The test was completed during the project. The exact measured recovery time and deployment IDs should be added from the AWS history before claiming the three-minute objective was achieved.
 
-> **Screenshot to add:** failed `ValidateService` event, successful rollback deployment, restored `/version` response and recovery timing evidence.
+> **failed `ValidateService` event, successful rollback deployment**
 
-<!-- ![Intentional deployment validation failure](docs/images/rollback-failed-deployment.png) -->
-<!-- ![Successful automatic rollback](docs/images/rollback-success.png) -->
+![Intentional deployment validation failure](public/rollback-failed-deployment.png) -->
+![Successful automatic rollback](public/rollback-success.png) -->
 <!-- ![Recovery verification](docs/images/rollback-restored-version.png) -->
 
 ## Monitoring and alerting
@@ -433,9 +433,9 @@ Only new events after the rule and filters were created are reflected in these m
 
 The standard SNS topic `telecom-cicd-alerts` connects all three alarms to a confirmed email subscription. Notifications are sent on alarm state transitions; an alarm that remains in ALARM does not necessarily send a new email for each individual failure. A separate direct EventBridge-to-SNS rule could provide per-event alerts if required.
 
-> **Screenshot to add:** the three CloudWatch alarms and an SNS alert email. Redact the subscriber address and account information if appropriate.
+> **CloudWatch alarms:** 
 
-<!-- ![CloudWatch alarms](docs/images/cloudwatch-alarms.png) -->
+![CloudWatch alarms](docs/images/cloudwatch-alarms.png) -->
 <!-- ![SNS email alert](docs/images/sns-email-alert.png) -->
 
 ### CloudWatch dashboard
@@ -455,9 +455,9 @@ The `Telecom-CICD-Production-Dashboard` aggregates the following widgets:
 
 No-deployment periods have no meaningful success percentage. Successful rollback operations are included as separate successful CodeDeploy operations. As a result, this dashboard measures operational deployment success rather than formal DORA change failure rate. `TargetResponseTime` measures latency to target response headers, not the client's complete end-to-end response time.
 
-> **Screenshot to add:** CloudWatch dashboard with deployment metrics and real application traffic populated. If necessary, use two screenshots to keep all widget labels legible.
+> **CloudWatch dashboard with deployment metrics and real application traffic populated**
 
-<!-- ![CloudWatch production dashboard](docs/images/cloudwatch-dashboard.png) -->
+![CloudWatch production dashboard](public/cloudwatch-dashboard.png) -->
 
 ## Validation and results
 
