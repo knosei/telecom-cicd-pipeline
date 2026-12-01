@@ -56,29 +56,7 @@ The timing objectives are design targets, not guaranteed service-level commitmen
 
 _Figure 1 — Logical architecture of the full project, including the staging environment used during validation._
 
-> [!NOTE]
-> The architecture illustration is conceptual: its CIDR blocks, subnet placements and service icons are illustrative, not a verified inventory of the deployed network. The repository is `telecom-cicd-pipeline`. The active deployment branches are `dev` and `main`; staging is an environment, not a required deployment branch. Jenkins is one logical CI service, not two controllers. Regional services such as S3, ECR and CodeDeploy are not hosted inside the application's subnets. The authoritative deployment and monitoring flows are described below. Staging compute was decommissioned after testing to reduce costs.
-
 ### Architecture flow
-
-```mermaid
-flowchart LR
-    D[Developer] --> G[GitHub]
-    G -->|Webhook| J[Jenkins on EC2]
-    J -->|Analysis and quality gate| Q[SonarQube on EC2]
-    J -->|Push versioned image| E[Amazon ECR]
-    J -->|Upload deployment bundle| S[Amazon S3]
-    J -->|Create deployment| C[AWS CodeDeploy]
-    S -->|Revision| C
-    C -->|dev| ST[Staging ASG]
-    C -->|main after approval| PR[Production ASG]
-    E -->|Image pull| ST
-    E -->|Image pull| PR
-    U[Application clients] --> L[Production ALB :80]
-    L -->|HTTP :5000| PR
-    C -->|Failed validation| R[Rollback to previous revision]
-    R --> PR
-```
 
 The CI system is separate from the application runtime. Jenkins publishes two related artifacts: the container image in ECR and the deployment bundle in S3. CodeDeploy uses the bundle to execute lifecycle hooks on the application hosts. These hooks install the corresponding image and validate the running application.
 
@@ -103,7 +81,7 @@ The runtime uses an Auto Scaling Group (ASG) to maintain EC2 capacity and an ALB
 
 ## Repository structure
 
-Key files and directories used in the project (the `docs/images` directory is the proposed documentation layout):
+Key files and directories used in the project 
 
 ```text
 telecom-cicd-pipeline/
@@ -125,9 +103,9 @@ telecom-cicd-pipeline/
 └── README.md
 ```
 
-Jenkins generates `deployment.env`, `deployment-bundle.zip`, `coverage.xml` and `test-results.xml` during execution. Generated artifacts and local credentials should not be committed to the repository.
+Jenkins generates `deployment.env`, `deployment-bundle.zip`, `coverage.xml` and `test-results.xml` during execution.
 
-## Application and local development
+## Deployment
 
 The workload is a lightweight Flask API representing a telecom billing service. It provides a reproducible application for testing the infrastructure and release process rather than a complete billing platform.
 
@@ -390,8 +368,6 @@ flowchart TD
 
 The successful production revision and image tag are tracked in S3 under `rollback/last-successful-revision.txt` and `rollback/last-successful-image.txt`. The CodeDeploy deployment group also records the last successful deployment.
 
-> [!IMPORTANT]
-> A Jenkins timeout is not proof that an AWS deployment has failed. Check CodeDeploy's status before retrying or attempting recovery. The external production smoke test is separate from the CodeDeploy rollback handling in the available Jenkinsfile; a successful CodeDeploy deployment followed by a failed external smoke test does not automatically trigger rollback through that logic alone.
 
 ### Controlled rollback experiment
 
@@ -422,19 +398,6 @@ The test was completed during the project. The exact measured recovery time and 
 ## Monitoring and alerting
 
 The monitoring layer tracks infrastructure utilisation, application health and deployment outcomes independently of Jenkins.
-
-```mermaid
-flowchart LR
-    EC[EC2 ASG] -->|CPUUtilization| CW[CloudWatch metrics]
-    LB[Production ALB] -->|Requests, 5xx, latency| CW
-    CD[CodeDeploy] -->|State-change events| EB[EventBridge]
-    EB --> LG[CloudWatch Logs]
-    LG -->|Metric filters| CW
-    CW --> A[CloudWatch alarms]
-    A --> S[SNS topic]
-    S --> M[Email notifications]
-    CW --> DB[CloudWatch dashboard]
-```
 
 ### CloudWatch alarms
 
@@ -539,7 +502,7 @@ Use `set-alarm-state` to test notification wiring without generating real faults
 
 ## Troubleshooting and lessons learned
 
-| Issue                                       | Investigation and resolution                                                                                                                                            | Engineering lesson                                                        |
+| Issue                                       | Investigation and resolution                                                                                                                                            |Lesson                                                        |
 | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | Branch conditions skipped deployment stages | Dynamic environment variables in the Declarative environment block overrode runtime values. Initialised branch and deployment state inside checkout instead.            | Fail closed on unknown branches and validate the actual commit.           |
 | HTTP 502 from production ALB                | Checked the container port mapping, target group port and health endpoint. The application listens on host port 5000 rather than 80.                                    | Trace requests through listener, target group, host port and container.   |
@@ -549,13 +512,6 @@ Use `set-alarm-state` to test notification wiring without generating real faults
 | Staging deployment returned `NO_INSTANCES`  | The staging ASG had been intentionally deleted to control costs. Used the production-only branch path after earlier staging validation.                                 | Environment lifecycle and pipeline configuration must remain aligned.     |
 | Rollback safety                             | Used the last successful revision and checked active deployment status before fallback.                                                                                 | Recovery automation must avoid conflicting changes.                       |
 
-## Cost management
-
-The staging environment was successfully validated and subsequently decommissioned to reduce ongoing AWS costs. The Jenkinsfile retains its staging deployment path for future recreation. This was a deliberate lab cost decision; in a real delivery environment, a persistent or on-demand pre-production validation environment should be maintained.
-
-Additional measures include 30-day retention for deployment logs, reusing native EC2 and ALB metrics, limiting custom metrics to deployment outcomes, and consolidating alarms through one SNS topic and dashboard.
-
-When finished with the lab, review EC2 instances, ASGs, ALBs, EBS volumes, ECR images, S3 artifacts, CloudWatch resources, Secrets Manager secrets and other billable resources. Preserve the known-good image and revision until rollback testing and documentation are complete. Do not delete shared or production resources without verifying their dependencies.
 
 ## Future improvements
 
@@ -572,10 +528,15 @@ When finished with the lab, review EC2 instances, ASGs, ALBs, EBS volumes, ECR i
 
 ---
 
-## Author
+## 🤝 Connect With Me
 
-**Kevin Nana Osei-Kwaku**  
-Cloud & DevOps Engineering Portfolio  
-[GitHub](https://github.com/knosei) · [Project repository](https://github.com/knosei/telecom-cicd-pipeline)
+<p align="center">
+<a href="mailto:knokwaku99@gmail.com">
+<img src="https://img.shields.io/badge/EMAIL-KNOKWAKU99%40GMAIL.COM-D14836?style=for-the-badge&logo=gmail&logoColor=white" alt="Email"/>
+</a>
 
-_Built as an independent learning and portfolio project to demonstrate AWS infrastructure, CI/CD automation, secure releases, recovery and observability._
+<a href="https://www.linkedin.com/in/knosei/">
+<img src="https://img.shields.io/badge/LINKEDIN-KNOSEI%20-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"/>
+</a>
+</p>
+
